@@ -1,0 +1,41 @@
+# Forest fuzzing feasibility PoC — single zero-patch coverage-guided harness.
+#
+# This is a pre-submission feasibility proof, NOT a production fuzzing suite.
+# It builds one libFuzzer target against Forest's real block-header CBOR decoder,
+# with ZERO patch to Forest (uses Forest's existing `doctest-private` export).
+#
+# Build/run prerequisites:
+#   1. Clone Forest as a sibling directory `../forest` at the pinned commit:
+#        git clone https://github.com/ChainSafe/forest ../forest
+#        (cd ../forest && git checkout 94cc463b1d356e736c5c8d8f302c5f94bc76fc05)
+#   2. rustup toolchain install nightly && cargo install cargo-fuzz
+#   3. No Go toolchain required — the f3 sidecar is opted out at build time:
+#        export FOREST_F3_SIDECAR_FFI_BUILD_OPT_OUT=1
+#   4. cargo +nightly fuzz run --fuzz-dir . header_decode corpus/header_decode \
+#          -- -max_total_time=60 -rss_limit_mb=2048 -timeout=10 -print_final_stats=1
+[package]
+name = "forest-fuzz-poc"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_ipld_dagcbor = "0.6" # public DAG-CBOR crate — the decoder under test
+
+# Forest as a path dependency. The lib target is named `forest` (the package is
+# `forest-filecoin`). Features:
+#   no-f3-sidecar   : drop the Go build-time dependency (f3 is consensus-side, not a
+#                     fuzz surface) — lets the harness build as pure Rust.
+#   doctest-private : Forest's existing semver-exempt export that exposes
+#                     CachingBlockHeader — so this harness needs NO patch to Forest.
+forest-filecoin = { path = "../forest", features = ["no-f3-sidecar", "doctest-private"] }
+
+[[bin]]
+name = "header_decode"
+path = "fuzz_targets/header_decode.rs"
+test = false
+doc = false

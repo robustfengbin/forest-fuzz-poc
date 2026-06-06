@@ -1,0 +1,17 @@
+# Forest upstream clone — NOT our code, 140K+ lines; clone it separately (see README).
+/forest/
+/lotus/
+
+# Rust / cargo-fuzz build outputs
+target/
+Cargo.lock
+
+# libFuzzer-discovered corpus (hash-named) + crash artifacts — reproducible, not tracked.
+# Keep only the hand-written named seeds.
+corpus/*/*
+!corpus/*/seed_*.bin
+artifacts/
+
+# OS / editor
+.DS_Store
+*.swp
