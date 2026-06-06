@@ -53,7 +53,7 @@ Forest commit `94cc463b1d356e736c5c8d8f302c5f94bc76fc05`, 60-second time-boxed r
 | metric | value |
 |---|---|
 | total executions | **7,689,772** in 61 s |
-| throughput | **126,082 exec/sec** |
+| throughput | **126,061 exec/sec** |
 | crashes / panics / timeouts | **0** |
 | slowest unit | 0 s |
 | peak RSS | 489 MB |

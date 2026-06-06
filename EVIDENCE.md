@@ -41,14 +41,14 @@ to `header.rs`.
 ```
 Done 7689772 runs in 61 second(s)
 stat::number_of_executed_units: 7689772
-stat::average_exec_per_sec:     126082
+stat::average_exec_per_sec:     126061
 stat::new_units_added:          346
 stat::slowest_unit_time_sec:    0
 stat::peak_rss_mb:              489
 ```
 
 - instrumented build (sancov + ASAN, `codegen-units=1`): **PASS**
-- executions: **7,689,772** in 61 s — **126,082 exec/sec**
+- executions: **7,689,772** in 61 s — **126,061 exec/sec**
 - crashes / panics / OOM / timeouts: **0** — all seven sound invariant oracles held
   across 7.7M executions (no Forest bug found, and no harness false positive)
 - slowest unit: 0 s; peak RSS: 489 MB (bounded)
@@ -65,7 +65,7 @@ the analysis-driven multi-oracle harness in this repo. Both are 60-second runs:
 | | minimal (`from_slice` only) | comprehensive (this repo) |
 |---|---|---|
 | executions / 61 s | 15,708,680 | 7,689,772 |
-| exec / sec | 257,519 | 126,082 |
+| exec / sec | 257,519 | 126,061 |
 | work per execution | 1 decode | 3 decodes + 7 invariant oracles + re-encode + CID |
 | crashes | 0 | 0 |
 
@@ -92,7 +92,7 @@ Note on the harness's own assertions: oracles C and E use `.expect()` on a re-de
 that is a *true codec invariant* (canonical bytes, and signature-stripped bytes, must
 re-decode). These are **not** harness scaffolding that can spuriously fail — if one ever
 fires, it is a genuine Forest finding (a non-round-trippable header — classify **H+**),
-not a false positive. The 8.5M-execution clean run is empirical evidence that they hold.
+not a false positive. The 7.7M-execution clean run is empirical evidence that they hold.
 
 A crash is treated as **H** by default until reachability and impact are demonstrated;
 it is never published as a vulnerability without that evidence. This PoC produced **no
